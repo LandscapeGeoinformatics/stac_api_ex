@@ -506,6 +506,10 @@ export  STAC_DATA_PATH="/mnt/stac-storage"
 
 export  DATABASE_URL="postgresql://user:pass@localhost/stac_prod"
 
+# required in production, no defaults there (dev and test have their own)
+export  STAC_API_KEY="..."
+export  STAC_API_KEY_RO="..."
+
 ```
 
   

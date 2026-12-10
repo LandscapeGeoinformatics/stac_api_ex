@@ -97,18 +97,26 @@ config :stac_api,
   base_url: System.get_env("STAC_BASE_URL", "http://localhost:4000")
 
 # API Keys: STAC_API_KEY (read-write), STAC_API_KEY_RO (read-only)
+# No fallback in prod: a default key would sit in the public repo. dev.exs and
+# test.exs keep their defaults.
 if config_env() == :prod do
-  api_keys = (fn ->
-    read_write_key = System.get_env("STAC_API_KEY") || "prod-api-key-2024"
-    read_only_key = System.get_env("STAC_API_KEY_RO") || "prod-read-only-key-2024"
+  static_key = fn name ->
+    value = System.get_env(name) || ""
 
-    %{
-      read_write: [read_write_key],
-      read_only: [read_only_key]
-    }
-  end).()
+    if String.trim(value) == "" do
+      raise """
+      environment variable #{name} is missing or blank.
+      Production needs both STAC_API_KEY and STAC_API_KEY_RO, there is no default.
+      """
+    end
 
-  config :stac_api, :api_keys, api_keys
+    value
+  end
+
+  config :stac_api, :api_keys, %{
+    read_write: [static_key.("STAC_API_KEY")],
+    read_only: [static_key.("STAC_API_KEY_RO")]
+  }
 end
 
   # ## SSL Support

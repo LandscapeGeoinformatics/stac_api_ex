@@ -438,6 +438,8 @@ API keys are configured in the application config and can be set via environment
 - `STAC_API_KEY` - Sets the read-write API key
 - `STAC_API_KEY_RO` - Sets the read-only API key
 
+In production both are required: the release refuses to start when either is missing or blank. Only dev and test fall back to the default values above.
+
 #### Personalized keys
 
 On top of the two static keys, the static read-write key (`STAC_API_KEY`) can issue any
