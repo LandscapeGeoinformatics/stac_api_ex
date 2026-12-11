@@ -17,14 +17,20 @@ rsync --delete -avz $ARTEFACT_BASE $DEPLOY_TARGET
 
 echo "running migration"
 
+# Export everything in .env: the service gets the same file via EnvironmentFile,
+# and runtime.exs needs STAC_API_KEY and STAC_API_KEY_RO for the migration too.
+set -a
 source $DEPLOY_TARGET/.env
-export DATABASE_URL
-export MIX_ENV
-export SECRET_KEY_BASE
-export STAC_BASE_URL
+set +a
 
-${DEPLOY_TARGET}/_build/prod/rel/stac_api/bin/migrate
+migrate_status=0
+${DEPLOY_TARGET}/_build/prod/rel/stac_api/bin/migrate || migrate_status=$?
 
 echo "restarting app"
 
 sudo /usr/bin/systemctl start stac_api_ex.service
+
+if [ "$migrate_status" -ne 0 ]; then
+  echo "MIGRATION FAILED (exit $migrate_status), the app runs on the old schema" >&2
+  exit 1
+fi
