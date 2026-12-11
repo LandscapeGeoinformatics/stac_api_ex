@@ -8,7 +8,7 @@ port = String.to_integer(System.get_env("PORT") || "4000")
 
 config :stac_api,
   generators: [timestamp_type: :utc_datetime],
-  base_url: "http://localhost:#{port}"
+  base_url: System.get_env("STAC_BASE_URL") || "http://localhost:#{port}"
 
 
 # API Keys: STAC_API_KEY (read-write), STAC_API_KEY_RO (read-only)

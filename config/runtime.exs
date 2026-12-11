@@ -42,8 +42,9 @@ max_age_days =
 
 config :stac_api, :api_key_max_age_days, max_age_days
 
-if config_env() == :prod do
+config :stac_api, stac_data_path: System.get_env("STAC_DATA_PATH", "priv/stac_data")
 
+if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """
@@ -88,18 +89,14 @@ if config_env() == :prod do
     ],
     secret_key_base: secret_key_base,
     check_origin: ["https://metadata.geokuup.ee"]
-  # config/runtime.exs
 
-config :stac_api, stac_data_path: System.get_env("STAC_DATA_PATH", "priv/stac_data")
+  # Public base URL used in links. The deploy script exports STAC_BASE_URL.
+  # dev.exs reads the same variable; test uses the code defaults.
+  config :stac_api, base_url: System.get_env("STAC_BASE_URL", "http://localhost:4000")
 
-config :stac_api,
-  generators: [timestamp_type: :utc_datetime],
-  base_url: System.get_env("STAC_BASE_URL", "http://localhost:4000")
-
-# API Keys: STAC_API_KEY (read-write), STAC_API_KEY_RO (read-only)
-# No fallback in prod: a default key would sit in the public repo. dev.exs and
-# test.exs keep their defaults.
-if config_env() == :prod do
+  # API Keys: STAC_API_KEY (read-write), STAC_API_KEY_RO (read-only)
+  # No fallback in prod: a default key would sit in the public repo. dev.exs and
+  # test.exs keep their defaults.
   static_key = fn name ->
     value = System.get_env(name) || ""
 
@@ -117,7 +114,6 @@ if config_env() == :prod do
     read_write: [static_key.("STAC_API_KEY")],
     read_only: [static_key.("STAC_API_KEY_RO")]
   }
-end
 
   # ## SSL Support
   #
