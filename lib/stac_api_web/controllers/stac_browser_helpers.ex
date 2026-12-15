@@ -244,8 +244,14 @@ defmodule StacApiWeb.StacBrowserHelpers do
 
   def temporal_range(_), do: :none
 
+  @temporal_keys %{
+    "datetime" => :datetime,
+    "start_datetime" => :start_datetime,
+    "end_datetime" => :end_datetime
+  }
+
   defp fetch_temporal(src, key) do
-    atom_key = String.to_existing_atom(key)
+    atom_key = Map.fetch!(@temporal_keys, key)
     props = Map.get(src, "properties") || Map.get(src, :properties) || %{}
     props = if is_map(props), do: props, else: %{}
 
